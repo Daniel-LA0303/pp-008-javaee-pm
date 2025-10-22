@@ -3,66 +3,117 @@
 <!DOCTYPE html>
 <html>
 <head>
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta charset="UTF-8">
-	<link rel="icon" href="${pageContext.request.contextPath}/img/icon.png" type="image/x-icon">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
- 	<link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/global.css">
- 	<script src="${pageContext.request.contextPath}/js/jquerymin.js"></script>
-  	<script src="${pageContext.request.contextPath}/js/utils.js"></script>
- 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.min.js" integrity="sha384-BBtl+eGJRgqQAUMxJ7pMwbEyER4l1g+O15P+16Ep7Q9Q+zqX6gSbd85u4mG4QzX+" crossorigin="anonymous"></script>
- 	<title>Project Management</title>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="${pageContext.request.contextPath}/img/icon.png" type="image/x-icon">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/global.css">
+  <script src="${pageContext.request.contextPath}/js/jquerymin.js"></script>
+  <script src="${pageContext.request.contextPath}/js/utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <title>Project Management</title>
 </head>
 <body>
-	<nav class="bg-dark-nav navbar navbar-expand-lg bg-body-tertiary z-3">
-	  <div class="container-fluid">
-	    <a class="navbar-brand" href="#">Navbar</a>
-	    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-	      <span class="navbar-toggler-icon"></span>
-	    </button>
-	    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-	      <ul class="navbar-nav me-auto mb-2 mb-lg-0" id="nav">
-	        <li class="nav-item">
-	          <a class="nav-link active" aria-current="page" href="${pageContext.request.contextPath}/home">Home</a>
-	        </li>
-	      </ul>
-			<div id="authButtonContainer" class="auth-details">
-        	</div>
-	    </div>
-	  </div>
-	</nav>
-	<div class="container">
+  <!-- Navbar -->
+  <nav class="bg-white border-b border-gray-200 px-4 sm:px-6 lg:px-10 py-3">
+      <div class="flex items-center justify-between max-w-7xl mx-auto">
+        <!-- Logo + Título -->
+        <div class="flex items-center gap-4">
+          <div class="text-primary-600 cursor-pointer">
+            <img src="${pageContext.request.contextPath}/img/icon.png" alt="Logo" class="h-8 w-8">
+          </div>
+          <a href="${pageContext.request.contextPath}/home" class="text-gray-700 text-lg tracking-tight">
+            Project Management
+          </a>
+        </div>
+
+        <!-- Menu y botones -->
+        <div class="flex items-center">
+          <!-- Desktop Menu -->
+          <ul class="hidden md:flex items-center gap-2" id="authButtonContainer">
+            <li>
+              <a href="${pageContext.request.contextPath}/home" class="text-gray-600 hover:text-primary-600 text-sm font-medium px-4 py-2 rounded-md transition-colors bg-gray-100 hover:bg-gray-300">
+                Home
+              </a>
+            </li>
+          </ul>
+
+          <!-- Mobile Menu Button -->
+          <div class="md:hidden">
+            <button id="mobileMenuButton" class="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-primary-600 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+              <span class="sr-only">Open main menu</span>
+              <!-- Icono hamburguesa -->
+              <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div class="md:hidden hidden" id="mobileMenu">
+        <ul class="px-2 pt-2 pb-3 space-y-1" id="authButtonContainerMobile">
+          <li>
+            <a href="${pageContext.request.contextPath}/home" class="block text-gray-600 hover:text-primary-600 text-sm font-medium px-4 py-2 rounded-md transition-colors bg-gray-100 hover:bg-gray-300">
+              Home
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
 	<script>
-	 	const email = getCookie('email');
-	    console.log("Email:", email);
-	    const authButtonContainer = document.getElementById('authButtonContainer');
-	    const nav = document.getElementById('nav');
-	    if (email) {
+	   // Obtener elementos
+	   const mobileMenuButton = document.getElementById('mobileMenuButton');
+	   const mobileMenu = document.getElementById('mobileMenu');
 
-	        authButtonContainer.innerHTML = '<p class="text-black mr-2">Welcome: ' + email + '</p>' +
-	        '<div><a id="logoutButton" href="#" class="btn btn-outline-danger">Logout</a></div>' ;
-	        
-	        nav.innerHTML += '<li class="nav-item"><a class="nav-link active" aria-current="page" href="${pageContext.request.contextPath}/principal">Projects</a></li>'
+	   // Toggle menu mobile
+	   mobileMenuButton.addEventListener('click', () => {
+	     mobileMenu.classList.toggle('hidden');
+	   });
 
-	        document.getElementById('logoutButton').addEventListener('click', function(event) {
-	          event.preventDefault(); 
-	          console.log("exit");
+	   // Manejo Auth buttons (desktop)
+	   const email = getCookie('email');
+	   const authButtonContainer = document.getElementById('authButtonContainer');
+	   const authButtonContainerMobile = document.getElementById('authButtonContainerMobile');
 
-	          $.ajax({
-	            url: '${pageContext.request.contextPath}/logout',
-	            type: 'GET',
-	            success: function() {
-	              window.location.href = '${pageContext.request.contextPath}/login.html';
-	            },
-	            error: function(xhr, status, error) {
-	              console.error("Error en el cierre de sesión:", error);
-	            }
-	          });
-	        });
-	      } else {
-	        authButtonContainer.innerHTML = '<a href="${pageContext.request.contextPath}/login" class="btn btn-outline-primary">Login</a>';
-	      }
-	</script>
-	</script>
+	   function renderAuthButtons(container) {
+	     if (email) {
+	       container.insertAdjacentHTML("beforeend",
+	         '<li><a href="${pageContext.request.contextPath}/principal" class="text-gray-600 hover:text-primary-600 bg-gray-100 hover:bg-gray-300 text-sm font-medium px-4 py-2 rounded-md transition-colors block">My Projects</a></li>' +
+	         '<li><p class="text-black text-sm px-4 py-2">Welcome: <span class="text-xs text-gray-400">' + email + '</span></p></li>' +
+	         '<li><a id="logoutButton" href="#" class="text-red-700 bg-red-200 hover:bg-red-300 hover:text-red-800 text-sm font-medium px-4 py-2 rounded-md transition-colors block">Logout</a></li>'
+	       );
+	     } else {
+	       container.insertAdjacentHTML("beforeend",
+	         '<li><a href="${pageContext.request.contextPath}/login" class="text-gray-600 hover:text-primary-600 text-sm font-medium px-4 py-2 rounded-md transition-colors block">Login</a></li>'
+	       );
+	     }
+	   }
+
+	   renderAuthButtons(authButtonContainer);
+	   renderAuthButtons(authButtonContainerMobile);
+
+	   // Evento logout
+	   document.addEventListener('click', function(e){
+	     if(e.target && e.target.id === 'logoutButton'){
+	       e.preventDefault();
+	       $.ajax({
+	         url: '${pageContext.request.contextPath}/logout',
+	         type: 'GET',
+	         success: function () {
+	           document.cookie = "email=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+	           window.location.href = '${pageContext.request.contextPath}/login';
+	         },
+	         error: function (xhr, status, error) {
+	           console.error("Error en el cierre de sesión:", error);
+	         }
+	       });
+	     }
+	   });
+	 </script>
+
+
 	

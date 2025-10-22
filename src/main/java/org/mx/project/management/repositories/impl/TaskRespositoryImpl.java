@@ -67,7 +67,7 @@ public class TaskRespositoryImpl implements TaskRepository {
 					task.setPriority(rs.getString("priority"));
 					task.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
 					task.setUpdatedAt(rs.getObject("updated_at", LocalDateTime.class));
-					task.setUserAsignedId(rs.getLong("user_assigned_id"));
+					task.setUserAsignedId(rs.getLong("user_asigned_id"));
 					task.setProjectId(rs.getLong("project_id"));
 
 					tasks.add(task);
@@ -103,7 +103,7 @@ public class TaskRespositoryImpl implements TaskRepository {
 					task.setPriority(rs.getString("priority"));
 					task.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
 					task.setUpdatedAt(rs.getObject("updated_at", LocalDateTime.class));
-					task.setUserAsignedId(rs.getLong("user_assigned_id"));
+					task.setUserAsignedId(rs.getLong("user_asigned_id"));
 					task.setProjectId(rs.getLong("project_id"));
 				}
 			}
@@ -116,11 +116,28 @@ public class TaskRespositoryImpl implements TaskRepository {
 	}
 
 	/**
+	 * remove a user from a project assigned
+	 */
+	@Override
+	public void removeUserFromProject(Long userId, Long projectId) {
+		String sql = "UPDATE tasks_tbl SET user_asigned_id = NULL WHERE user_asigned_id = ? AND project_id = ?";
+
+		try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+			stmt.setLong(1, userId);
+			stmt.setLong(2, projectId);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+
+		}
+	}
+
+	/**
 	 * new task
 	 */
 	@Override
 	public void save(Task t) throws SQLException {
-		String sql = "INSERT INTO tasks_tbl (title, description, due_date, status, priority, created_at, updated_at, user_assigned_id, project_id) "
+		String sql = "INSERT INTO tasks_tbl (title, description, due_date, status, priority, created_at, updated_at, user_asigned_id, project_id) "
 				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
 		try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -143,12 +160,28 @@ public class TaskRespositoryImpl implements TaskRepository {
 	}
 
 	/**
+	 * update status of task to true
+	 */
+	@Override
+	public void setTaskStatusToTrue(Long id) {
+		String sql = "UPDATE tasks_tbl SET status = TRUE WHERE id = ?";
+
+		try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+			stmt.setLong(1, id);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+
+	}
+
+	/**
 	 * tasks by project
 	 */
 	@Override
 	public List<Task> taskByProject(Long projectId) {
 		List<Task> tasks = new ArrayList<>();
-		String sql = "SELECT id, title, description, due_date, status, priority, created_at, updated_at, user_assigned_id, project_id "
+		String sql = "SELECT id, title, description, due_date, status, priority, created_at, updated_at, user_asigned_id, project_id "
 				+ "FROM tasks_tbl WHERE project_id = ?";
 
 		try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -164,7 +197,7 @@ public class TaskRespositoryImpl implements TaskRepository {
 					task.setPriority(rs.getString("priority"));
 					task.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
 					task.setUpdatedAt(rs.getObject("updated_at", LocalDateTime.class));
-					task.setUserAsignedId(rs.getLong("user_assigned_id"));
+					task.setUserAsignedId(rs.getLong("user_asigned_id"));
 					task.setProjectId(rs.getLong("project_id"));
 					tasks.add(task);
 				}
@@ -182,8 +215,8 @@ public class TaskRespositoryImpl implements TaskRepository {
 	@Override
 	public List<Task> tasksByUserAsigned(Long userId) {
 		List<Task> tasks = new ArrayList<>();
-		String sql = "SELECT id, title, description, due_date, status, priority, created_at, updated_at, user_assigned_id, project_id "
-				+ "FROM tasks_tbl WHERE user_assigned_id = ?";
+		String sql = "SELECT id, title, description, due_date, status, priority, created_at, updated_at, user_asigned_id, project_id "
+				+ "FROM tasks_tbl WHERE user_asigned_id = ?";
 
 		try (PreparedStatement stmt = connection.prepareStatement(sql)) {
 			stmt.setLong(1, userId);
@@ -198,14 +231,14 @@ public class TaskRespositoryImpl implements TaskRepository {
 					task.setPriority(rs.getString("priority"));
 					task.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
 					task.setUpdatedAt(rs.getObject("updated_at", LocalDateTime.class));
-					task.setUserAsignedId(rs.getLong("user_assigned_id"));
+					task.setUserAsignedId(rs.getLong("user_asigned_id"));
 					task.setProjectId(rs.getLong("project_id"));
 					tasks.add(task);
 				}
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
-	
+
 		}
 
 		return tasks;
@@ -216,68 +249,35 @@ public class TaskRespositoryImpl implements TaskRepository {
 	 */
 	@Override
 	public void update(Task t) throws SQLException {
-		
-	    String sql = "UPDATE tasks_tbl SET title = ?, description = ?, due_date = ?, status = ?, priority = ?, updated_at = ?, user_assigned_id = ?, project_id = ? "
-	            + "WHERE id = ?";
 
-	    try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+		String sql = "UPDATE tasks_tbl SET title = ?, description = ?, due_date = ?, status = ?, priority = ?, updated_at = ?, user_asigned_id = ?, project_id = ? "
+				+ "WHERE id = ?";
 
-	        stmt.setString(1, t.getTitle());
-	        stmt.setString(2, t.getDescription());
-	        
-	        if (t.getDueDate() != null) {
-	            stmt.setDate(3, Date.valueOf(t.getDueDate()));
-	        } else {
-	            stmt.setNull(3, Types.DATE);
-	        }
+		try (PreparedStatement stmt = connection.prepareStatement(sql)) {
 
-	        stmt.setBoolean(4, t.getStatus());
-	        stmt.setString(5, t.getPriority());
-	        LocalDateTime now = LocalDateTime.now();
-	        stmt.setTimestamp(6, Timestamp.valueOf(now));
-	        stmt.setLong(7, t.getUserAsignedId());
-	        stmt.setLong(8, t.getProjectId());       
-	        stmt.setLong(9, t.getId());
-	        
-	        stmt.executeUpdate();
+			stmt.setString(1, t.getTitle());
+			stmt.setString(2, t.getDescription());
 
-	    } catch (SQLException e) {
-	        e.printStackTrace();
-	        throw new SQLException("Error to update task: " + t.getId(), e);
-	    }
-	}
+			if (t.getDueDate() != null) {
+				stmt.setDate(3, Date.valueOf(t.getDueDate()));
+			} else {
+				stmt.setNull(3, Types.DATE);
+			}
 
-	/**
-	 * update status of task to true
-	 */
-	@Override
-	public void setTaskStatusToTrue(Long id) {
-		 String sql = "UPDATE tasks_tbl SET status = TRUE WHERE id = ?";
-		    
-		    try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-		        stmt.setLong(1, id);
-		        stmt.executeUpdate();
-		    } catch (SQLException e) {
-		        e.printStackTrace();	        
-		    }
+			stmt.setBoolean(4, t.getStatus());
+			stmt.setString(5, t.getPriority());
+			LocalDateTime now = LocalDateTime.now();
+			stmt.setTimestamp(6, Timestamp.valueOf(now));
+			stmt.setLong(7, t.getUserAsignedId());
+			stmt.setLong(8, t.getProjectId());
+			stmt.setLong(9, t.getId());
 
-	}
+			stmt.executeUpdate();
 
-	/**
-	 * remove a user from a project assigned
-	 */
-	@Override
-	public void removeUserFromProject(Long userId, Long projectId) {
-		String sql = "UPDATE tasks_tbl SET user_assigned_id = NULL WHERE user_assigned_id = ? AND project_id = ?";
-	    
-	    try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-	        stmt.setLong(1, userId);    
-	        stmt.setLong(2, projectId); 
-	        stmt.executeUpdate();
-	    } catch (SQLException e) {
-	        e.printStackTrace();
-	       
-	    }	
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new SQLException("Error to update task: " + t.getId(), e);
+		}
 	}
 
 }

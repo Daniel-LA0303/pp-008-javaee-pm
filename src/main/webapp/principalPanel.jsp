@@ -1,289 +1,194 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <jsp:include page="layout/header.jsp"/>
 
-	<div class="header-panel">
-		<h3 class="mt-3">My projects</h3>
-		<!-- modal section -->
-		<button class="open-modal-btn new-project">New Project</button>    
-	</div>
+<main class="flex-1 py-8 px-4 sm:px-6 lg:px-10">
+    <div class="mx-auto max-w-7xl ">
+        <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <h2 class="text-lg md:text-2xl font-bold tracking-tight text-gray-900">My Projects</h2>
+            <button class="open-modal-btn new-project flex items-center justify-center gap-2 rounded-md bg-[#141414] cursor-pointer px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-opacity-90 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                <svg fill="currentColor" height="16" viewBox="0 0 256 256" width="16" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path>
+                </svg>
+                <span>New Project</span>
+            </button>
+        </div>
 
+        <!-- Personal projects -->
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" id="projects-container"></div>
 
-	<!-- Cards section -->
-	<div class="ag-format-container">
-		<!-- show cards projects -->
-		<div class="ag-courses_box" id="projects-container">
-	  	</div>
-	</div>
-	
-	<h3 class="mt-3">Projects I am assigned to</h3>
-	
-	<!-- Cards section -->
-	<div class="ag-format-container">
-		<!-- show cards projects -->
-		<div class="ag-courses_box" id="projects-container-to-asigned">
-	  	</div>
-	</div>
+        <h3 class="mt-8 text-2xl font-semibold text-gray-900">Projects I am assigned to</h3>
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" id="projects-container-to-asigned"></div>
+    </div>
+</main>
 
-	<!-- Modal -->
- 	<div class="modal-overlay">
-		<div class="modal-content">
-			<div class="modal-header">
-				<span class="close-btn text-black">&times;</span>
-			</div>
-			<div class="modal-body">	
-				<div class="form-container ">
-					<form action="#" >
-						<input type="hidden" id="projectId" name="taskId" value="">
-						<div class="form-group">
-							<label for="title" class="form-label">Title</label>
-							<input type="text" id="title" name="title" maxlength="100" placeholder="Enter the event title" class="form-input" required>
-						</div>
-		
-						<div class="form-group">
-							<label for="description" class="form-label">Description</label>
-							<textarea id="description" name="description" placeholder="Enter event description" class="form-input" required></textarea>
-		                </div>
-		
-		                <div class="form-group">
-		    	            <label for="start_date" class="form-label">Start Date</label>
-		                    <input type="date" id="start_date" name="start_date" class="form-input" required>
-		                </div>
-		
-		                <div class="form-group">
-		                	<label for="end_date" class="form-label">End Date</label>
-		                    <input type="date" id="end_date" name="end_date" class="form-input" required>
-		           	    </div>
-		
-		                <button type="button" class="btn" id="newProject">Submit</button>
-					</form>
-				</div>
-			</div>
-		</div>
-	</div>
-	
-    <script type="text/javascript">
-        $(document).ready(function() {
-        	
-            const email = getCookie('email');
-            const userId = getCookie('userId');
-            let projects;
-        	
-        	//get personal projetcs and projects assigned
-		    var url = "${pageContext.request.contextPath}/projects?email=" + encodeURIComponent(email);
-		    $.ajax({
-		        url: url,
-		        type: 'GET',
-		        success: function(response) {
-					console.log(response);  
-		        	projects = response.projects;
-		        	 
-		        	var projectsAsigned = response.projectsAsigned;
-		        	let cards = '';
-		            projects.forEach(project => {
-		            	var title = project.title;
-		                var description = project.description;
-		                var startDate = project.startDate;
-		       	        var projectId = project.id;
-		                   
-		                cards += '<div class="ag-courses_item">' +
-		                    '<div class="ag-courses-item_link">' +
-		                        '<a href="${pageContext.request.contextPath}/project?id=' + projectId + '" class="">' +
-		                            '<div class="ag-courses-item_bg"></div>' +
-		                            '<div class="ag-courses-item_title">' +
-		                                title +
-		                            '</div>' +
-		                            '<div class="ag-courses-item_date-box">' +
-		                                'Start: ' +
-		                                '<span class="ag-courses-item_date">' +
-		                                    startDate +
-		                                '</span>' +
-		                            '</div>' +
-		                        '</a>' +
-		                        '<div class="ag-courses-item_actions">' +
-		                            '<button class="edit-project-btn" data-project-id="' + projectId + '">Editar</button>' +
-		                            '<button class="delete-project-btn" data-project-id="' + projectId + '">Eliminar</button>' +
-		                        '</div>' +
-		                    '</div>' +
-		                '</div>';
+<!-- Modal -->
+<div class="fixed inset-0 bg-black/50 z-50 hidden modal-overlay">
+    <div class="bg-white rounded-lg shadow-lg w-full max-w-lg mx-0 md:mx-4 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Add Project</h2>
+                <button class="text-gray-400 hover:text-gray-600 close-btn cursor-pointer">
+                    <span class="material-symbols-outlined text-xl">X</span>
+                </button>
+            </div>
+            <form id="projectForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="project-name">Project Name</label>
+                    <input type="text" id="title" placeholder="Enter project name" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="project-description">Description</label>
+                    <textarea id="description" placeholder="Enter project description" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <input type="hidden" id="projectId"/>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="start_date">Start Date</label>
+                    <input type="date" id="start_date" class="w-full px-4 py-2 border border-gray-300 rounded-md"/>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="end_date">End Date</label>
+                    <input type="date" id="end_date" class="w-full px-4 py-2 border border-gray-300 rounded-md"/>
+                </div>
+                <div class="flex justify-end gap-4">
+                    <button type="button" class="px-6 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 close-btn cursor-pointer">Cancel</button>
+                    <button type="submit" id="newProject" class="px-6 py-2 bg-gray-900 text-white rounded-md text-sm font-medium hover:bg-gray-800 cursor-pointer">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
-		            });
-		          	$('#projects-container').html(cards);
-					
-		          	cards = '';
-					
-					projectsAsigned.forEach(project => {
-		            	var title = project.title;
-		                var description = project.description;
-		                var startDate = project.startDate;
-		                var projectId = project.id;
-		                   
-		                cards += '<div class="ag-courses_item">' +
-		                    			'<a href="${pageContext.request.contextPath}/project?id=' + projectId + '" class="ag-courses-item_link">' +
-		                                    '<div class="ag-courses-item_bg"></div>' +
-		                                    '<div class="ag-courses-item_title">' +
-		                                        title +
-		                                    '</div>' +
-		                                    '<div class="ag-courses-item_date-box">' +
-		                                        'Start: ' +
-		                                        '<span class="ag-courses-item_date">' +
-		                                            startDate +
-		                                        '</span>' +
-		                                    '</div>' +
-		                                    '<div class="ag-courses-item_description">' +
-		                                        description +
-		                                    '</div>' +
-		                                '</a>' +
-		                            '</div>';
-		                });
-		                $('#projects-container-to-asigned').html(cards);
-		        },
-		        error: function(xhr, status, error) {
-		            console.error("Error en la solicitud:", error);
-		        }
-		    });
-		    
-		    // delete a project
-		    $('#projects-container').on('click', '.delete-project-btn', function() {
-		        const projectId = $(this).data('project-id');
-		        console.log("proyecto a eliminar: ", projectId);
-		        
-	            if (!confirm("¿Estás seguro de que deseas eliminar esta tarea?")) {
-	                return;
-	            }
-	            $.ajax({
-	            	url: '${pageContext.request.contextPath}/projects',       
-        	        type: 'DELETE',           
-        	        contentType: 'application/json', 
-        	        dataType: 'json',       
-        	        data: JSON.stringify({  
-        	        	 projectId: projectId,
-        	        	 userId: parseInt(userId),
-        	        }),
-	                success: function(response) {
-	                    alert("Proyecto eliminada correctamente.");
+<script type="text/javascript">
+$(document).ready(function() {
+    var email = getCookie('email');
+    var userId = getCookie('userId');
+    var projects;
 
-	                    location.reload();
-					},
-	                error: function(xhr, status, error) {
-	                    alert("Hubo un error al intentar eliminar la tarea. Inténtalo de nuevo.");
-	                    console.error("Error en la eliminación:", error);
-	                }
-	            });
-		    });
-            
-            // edit a project
-		    $('#projects-container').on('click', '.edit-project-btn', function() {
-		        const projectId = $(this).data('project-id');
-		        console.log("proyecto a editar: ", projectId);
-		        
-	           	const project = projects.find(p => p.id === projectId);
-	           
-	           	$('#projectId').val(project.id);  
-	       		$('#title').val(project.title);
-	    		$('#description').val(project.description);
-	    		$('#start_date').val(project.startDate);
-	    		$('#end_date').val(project.endDate);
-	    		$('.modal-overlay').fadeIn();
-	           console.log(project);
-		    });
-            
-            // post a new project or update a project
-        	$('#newProject').click(function(event){
-        		event.preventDefault();
-        		
-        		var projectId = $('#projectId').val();  
-        		var title = $('#title').val();
-        		var description = $('#description').val();
-        		var dateStart = $('#start_date').val();
-        		var dateEnd = $('#end_date').val();
-        		
-        		console.log(dateStart, dateEnd, title, description, projectId);
-        		
-        		let data = {};
-        		data.title = title;
-	            data.description = description;
-	            data.startDate = dateStart;
-	            data.endDate = dateEnd;
-	            data.userId = parseInt(userId);
-	            
-	            var method = projectId ? 'PUT' : 'POST';
-	            
-	            if (projectId) {
-	                console.log("Entra a editar, método:", method);
-	                data.projectId = parseInt(projectId);  
-	                console.log("Datos para editar:", data);
-	            } else {
-	                console.log("Entra a nuevo, método:", method);
-	                console.log("Datos para crear:", data);
-	            }
-        		
-        		$.ajax({
-        	        url: '${pageContext.request.contextPath}/projects',       
-        	        type: method,           
-        	        contentType: 'application/json', 
-        	        dataType: 'json',       
-        	        data: JSON.stringify(data),
-        	        success: function(response) {
-        	            console.log("Proyecto creado con éxito:", response);
-        	            setTimeout(function() {
-        	                window.scrollTo(0, 0);
-        	            }, 100);
-        	            location.reload();
-        	            window.scrollTo(0, 0);
-        	        },
-        	        error: function(xhr, status, error) {
-        	            console.error("Error al crear el proyecto:", error);
-        	            
-        	            console.error("Error al crear el proyecto:", error);
-        	            var errors = JSON.parse(xhr.responseText);
-        	            console.error("Errores recibidos:", errors);
- 
-        	            $('.error-message').remove();
-        	            for (var field in errors) {
-			                var errorMessage = errors[field];
-			                
-			                
-			                var inputId = field;
-			                if (field === "startDate") inputId = "start_date";
-			                if (field === "endDate") inputId = "end_date";
-			                
-			                
-			                $('#' + inputId).after('<span class="error-message" style="color: red;">' + errorMessage + '</span>');
-			            }
-        	        }
-        	    });        		
-        	});
-            
-            // modal section
-            // open modal
-            $('.open-modal-btn').on('click', function() {
-            	$('.error-message').remove();
-                $('.modal-overlay').fadeIn();
+    var url = "${pageContext.request.contextPath}/projects?email=" + encodeURIComponent(email);
+    $.ajax({
+        url: url,
+        type: 'GET',
+        success: function(response) {
+            projects = response.projects;
+            var projectsAsigned = response.projectsAsigned;
+
+            // Render personal projects
+            var cards = '';
+            projects.forEach(function(project) {
+                var title = project.title || '';
+                var description = project.description || '';
+                var startDate = project.startDate || '';
+                var projectId = project.id;
+
+				cards += '<div class="project-card bg-white hover:bg-gray-100 group rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300 overflow-hidden border border-gray-200 cursor-pointer">' +
+				             '<a href="${pageContext.request.contextPath}/project?id=' + projectId + '" class="relative block">' +
+				                 '<div class="absolute inset-0 bg-black/20 opacity-0 transition-opacity "></div>' +
+				                 '<div class="p-4">' +
+				                     '<h3 class="text-base font-semibold text-gray-900">' + title + '</h3>' +
+				                     '<p class="mt-1 text-sm text-gray-500">' + description + '</p>' +
+									 '<p class="mt-1 text-sm text-gray-500">' + startDate + '</p>' +
+				                 '</div>' +
+				             '</a>' +
+				             '<div class="p-4 flex justify-between">' +
+				                 '<button class="edit-project-btn px-2 py-0.5 text-blue-600 rounded-full text-xs w-18 cursor-pointer bg-blue-100 hover:bg-blue-200 transition-all duration-600" data-project-id="' + projectId + '">Edit</button>' +
+				                 '<button class="delete-project-btn px-2 py-0.5 text-red-600 rounded-full text-xs w-18 cursor-pointer bg-red-100 hover:bg-red-200 transition-all duration-600" data-project-id="' + projectId + '">Delete</button>' +
+				             '</div>' +
+				         '</div>';
             });
+            $('#projects-container').html(cards);
 
-            // close modal
-            $('.close-btn').on('click', function() {
-            	$('.error-message').remove();
-                $('.modal-overlay').fadeOut();
-            });
+            // Render assigned projects
+            var cardsAssigned = '';
+            projectsAsigned.forEach(function(project) {
+                var title = project.title || '';
+                var description = project.description || '';
+                var startDate = project.startDate || '';
+                var projectId = project.id;
 
-            // close modal dinamic
-            $('.modal-overlay').on('click', function(e) {
-            	$('.error-message').remove();
-                if (e.target === this) { 
-                    $(this).fadeOut();
-                }
+				cardsAssigned += '<div class="project-card group bg-white hover:bg-gray-100 rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300 overflow-hidden border border-gray-200">' +
+				                     '<a href="${pageContext.request.contextPath}/project?id=' + projectId + '" class="relative block">' +
+				                         '<div class="aspect-h-9 aspect-w-16 w-full bg-cover bg-center" ' +
+				                             'style="background-image:url(\'https://source.unsplash.com/400x225/?office\');"></div>' +
+				                         '<div class="absolute inset-0 bg-black/20 opacity-0 transition-opacity"></div>' +
+				                         '<div class="p-4">' +
+				                             '<h3 class="text-base font-semibold text-gray-900">' + title + '</h3>' +
+				                             '<p class="mt-1 text-sm text-gray-500">' + description + '</p>' +
+				                         '</div>' +
+				                     '</a>' +
+				                 '</div>';
+
             });
-            
-            // clean modal form
-            $('.new-project').on('click', function() {
-            	$('#projectId').val('');  
-	       		$('#title').val('');
-	    		$('#description').val('');
-	    		$('#start_date').val('');
-	    		$('#end_date').val('');
-            	$('.error-message').remove();
-                $('.modal-overlay').fadeIn();
-            });
+            $('#projects-container-to-asigned').html(cardsAssigned);
+        },
+        error: function(xhr, status, error) {
+            console.error(error);
+        }
+    });
+
+    // Delete project
+    $('#projects-container').on('click', '.delete-project-btn', function() {
+        var projectId = $(this).data('project-id');
+        if (!confirm("Â¿EstÃ¡s seguro de que deseas eliminar esta tarea?")) return;
+
+        $.ajax({
+            url: '${pageContext.request.contextPath}/projects',
+            type: 'DELETE',
+            contentType: 'application/json',
+            dataType: 'json',
+            data: JSON.stringify({ projectId: projectId, userId: parseInt(userId) }),
+            success: function() { location.reload(); },
+            error: function(xhr, status, error) { console.error(error); }
         });
-    </script>
+    });
+
+    // Edit project
+    $('#projects-container').on('click', '.edit-project-btn', function() {
+        var projectId = $(this).data('project-id');
+        var project = projects.find(function(p) { return p.id === projectId; });
+        if (project) {
+            $('#projectId').val(project.id);
+            $('#title').val(project.title);
+            $('#description').val(project.description);
+            $('#start_date').val(project.startDate);
+            $('#end_date').val(project.endDate);
+            $('.modal-overlay').fadeIn();
+        }
+    });
+
+    // Add or update project
+    $('#newProject').click(function(event) {
+        event.preventDefault();
+        var projectId = $('#projectId').val();
+        var data = {
+            title: $('#title').val(),
+            description: $('#description').val(),
+            startDate: $('#start_date').val(),
+            endDate: $('#end_date').val(),
+            userId: parseInt(userId)
+        };
+        if (projectId) data.projectId = parseInt(projectId);
+        var method = projectId ? 'PUT' : 'POST';
+
+        $.ajax({
+            url: '${pageContext.request.contextPath}/projects',
+            type: method,
+            contentType: 'application/json',
+            dataType: 'json',
+            data: JSON.stringify(data),
+            success: function() { location.reload(); },
+            error: function(xhr) { console.error(xhr); }
+        });
+    });
+
+    // Modal open/close
+    $('.open-modal-btn, .new-project').on('click', function() {
+        $('#projectId, #title, #description, #start_date, #end_date').val('');
+        $('.modal-overlay').fadeIn();
+    });
+    $('.close-btn').on('click', function() { $('.modal-overlay').fadeOut(); });
+    $('.modal-overlay').on('click', function(e) { if (e.target === this) $(this).fadeOut(); });
+
+});
+</script>
+
 <jsp:include page="layout/footer.jsp"/>
